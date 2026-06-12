@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Topolo Web Dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── RESET ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{
+  scroll-behavior:auto;
+  height: -webkit-fill-available;
+}
+body{
+  font-family:'Inter',sans-serif;
+  background:#F0EBE1;
+  color:#1A1208;
+  overflow:hidden;
+  height: 100vh;
+  height: -webkit-fill-available;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+#cur-dot{width:8px;height:8px;background:#1A1208;border-radius:50%;position:fixed;transform:translate(-50%,-50%);transition:transform .05s;z-index:9999;pointer-events:none}
+#cur-ring{width:36px;height:36px;border:1.5px solid #1A1208;border-radius:50%;position:fixed;transform:translate(-50%,-50%);transition:transform .12s ease,width .2s,height .2s,opacity .2s;z-index:9998;pointer-events:none;opacity:.5}
+body:has(a:hover) #cur-ring,body:has(button:hover) #cur-ring{width:56px;height:56px;opacity:.25;border-color:var(--amber)}
+
+@media (hover: none) or (pointer: coarse) {
+  body { cursor: auto; }
+  #cur-dot, #cur-ring { display: none !important; }
+}
+
+/* ── VARS ── */
+:root{
+  --paper:#F0EBE1;
+  --paper2:#E8E0D0;
+  --ink:#1A1208;
+  --ink2:#3D3120;
+  --wire:#C4B89A;
+  --amber:#C17F24;
+  --amber-light:#E8A84A;
+  --rust:#8B3A1C;
+  --sage:#4A6741;
+  --cream:#FAF7F2;
+  --mono:'JetBrains Mono',monospace;
+  --display:'Bebas Neue',sans-serif;
+  --scroll-pct: 0;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 5vw;height:60px;
+  background:rgba(240,235,225,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--wire);
+}
+.nav-logo{font-family:var(--display);font-size:1.4rem;letter-spacing:.04em;color:var(--ink)}
+.nav-logo em{color:var(--amber);font-style:normal}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{font-size:.78rem;font-weight:600;color:var(--ink2);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--amber)}
+.nav-right-btns{display:flex;align-items:center;gap:12px}
+.nav-profile-btn{
+  font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--rust);color:var(--paper);padding:8px 16px;
+  border:none;cursor:none;transition:background .2s,transform .2s;
+}
+.nav-profile-btn:hover{background:var(--ink);transform:translateY(-1px)}
+.nav-hire{
+  font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  border:1.5px solid var(--ink);color:var(--ink);padding:7px 18px;
+  text-decoration:none;transition:background .2s,color .2s;
+}
+.nav-hire:hover{background:var(--ink);color:var(--paper)}
+.nav-mob-btn{display:none;background:none;border:none;cursor:none;color:var(--ink);font-size:1.4rem}
+
+/* ── MOBILE MENU ── */
+.mob-menu{
+  display:none;position:fixed;inset:0;z-index:99;
+  background:var(--paper);padding-top:64px;
+  flex-direction:column;align-items:center;justify-content:center;gap:24px;
+}
+.mob-menu.open{display:flex}
+.mob-menu a, .mob-menu button{font-family:var(--display);font-size:2.2rem;color:var(--ink);text-decoration:none;background:none;border:none;cursor:none}
+.mob-menu button.mob-prof{color:var(--rust);margin-top:10px;font-size:2.5rem}
+
+/* ── SCROLL SNAP CONTAINER ── */
+#scroll-container{
+  height: 100vh;
+  height: 100dvh;
+  overflow-y:scroll;
+  overflow-x:hidden;
+  scroll-snap-type:y mandatory;
+  scroll-behavior:smooth;
+  position: relative;
+  /* z-index intentionally NOT set here — sections handle their own stacking */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── SNAP SECTIONS ── */
+.snap{
+  scroll-snap-align:start;
+  scroll-snap-stop: always;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  position:relative;
+  overflow:hidden;
+  background: transparent !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 5vw 40px;
+}
+
+/* All section content sits at z:10 so it appears above the middle-layer TOPOLO */
+.snap > * {
+  position: relative;
+  z-index: 10;
+}
+
+/* ── SECTION TRANSITION TEXTURE ── */
+.snap:not(:first-child)::before{
+  content:'';
+  position:absolute;top:-2px;left:0;right:0;height:48px;z-index:2;
+  background: var(--paper);
+  clip-path:polygon(0 100%,2% 0,6% 80%,12% 10%,18% 70%,24% 5%,30% 85%,36% 15%,42% 75%,48% 0,54% 90%,60% 20%,66% 80%,72% 5%,78% 70%,84% 10%,90% 85%,96% 15%,100% 60%,100% 100%);
+}
+#about::before { background: var(--ink); }
+#skills::before { background: var(--paper2); }
+#projects::before { background: var(--cream); }
+#journey::before { background: #2A1F0E; }
+#contact::before { background: var(--amber); }
+
+/* ── BACKGROUND LAYER COLOR SWITCHER ── */
+#bg-layer-underlay {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--paper);
+  transition: background-color 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+/* ── NOISE OVERLAY ── */
+body::after{
+  content:'';
+  position:fixed;inset:0;z-index:10000;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:.35;mix-blend-mode:multiply;
+}
+
+/* ══════════════════════════════════════════════════
+   MIDDLE LAYER — TOPOLO 3D TEXT
+   On Hero (scrollPct ≈ 0): z-index is above hero content → FRONT LAYER
+   After scroll starts:      z-index drops to middle → BEHIND content
+   
+   We handle this with two CSS classes:
+     .topolo-hero-front  → z: 20 (above all hero content)
+     .topolo-mid-layer   → z: 5  (behind all section content)
+   
+   JS swaps them based on scroll position with a smooth opacity bridge.
+══════════════════════════════════════════════════ */
+#topolo-3d-text-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  will-change: transform;
+  /* z-index controlled by JS classes below */
+  transition: z-index 0s; /* instant switch, opacity handles visual smoothness */
+}
+
+/* Hero state: sits IN FRONT of hero text/buttons */
+#topolo-3d-text-layer.topolo-hero-front {
+  z-index: 20;
+}
+
+/* All other sections: sits BEHIND content */
+#topolo-3d-text-layer.topolo-mid-layer {
+  z-index: 5;
+}
+
+#topolo-3d-text {
+  font-family: var(--display);
+  font-size: clamp(6rem, 15vw, 15rem);
+  color: var(--ink);
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-weight: 900;
+  transform-style: preserve-3d;
+  will-change: transform, opacity, color;
+  transition: color 0.5s ease, -webkit-text-stroke 0.5s ease, letter-spacing 0.5s ease;
+}
+
+/* ═══════════════════════════════
+   HERO — content sits BELOW the TOPOLO text by default
+   We use z-index on specific interactive elements so they
+   remain clickable even while TOPOLO is in front layer
+═══════════════════════════════ */
+#hero{
+  padding: 80px 5vw 40px;
+}
+
+/* Hero mono tag — sits visually below TOPOLO but that's intentional; 
+   it peeks from behind the big letterforms */
+.hero-mono{
+  font-family:var(--mono);font-size:.72rem;color:var(--amber);
+  letter-spacing:.12em;margin-bottom:12px;
+  display:flex;align-items:center;gap:10px;
+  position: relative;
+  z-index: 8; /* intentionally BEHIND TOPOLO on hero for depth effect */
+}
+.hero-mono::before{content:'';display:inline-block;width:32px;height:1px;background:var(--amber)}
+
+/* The hero title placeholder pushes layout but is invisible — 
+   TOPOLO floats over it */
+.hero-title-placeholder {
+  font-family: var(--display);
+  line-height: .92;
+  letter-spacing: .02em;
+  margin-bottom: 16px;
+  font-size: clamp(4rem, 11vw, 11rem);
+  color: transparent;
+  user-select: none;
+  pointer-events: none;
+  position: relative;
+  z-index: 8; /* layout spacer only, invisible */
+}
+.hero-title-placeholder em {
+  font-style: normal;
+  display: block;
+}
+
+/* Hero sub-row and buttons MUST be above TOPOLO so they're clickable */
+.hero-sub-row{
+  display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap;
+  margin-bottom:32px;
+  position: relative;
+  z-index: 25; /* above TOPOLO hero-front layer */
+}
+.hero-tagline{
+  max-width:420px;font-size:0.95rem;line-height:1.6;
+  color:var(--ink2);
+  border-left:2px solid var(--wire);
+  padding-left:16px;
+}
+.hero-typed-wrap{
+  font-family:var(--mono);font-size:.78rem;color:var(--ink2);
+  display:flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.hero-typed{color:var(--amber)}
+.cursor{display:inline-block;width:2px;height:1em;background:var(--ink);animation:blink 1s step-end infinite;margin-left:1px;vertical-align:middle}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.hero-btns{
+  display:flex;gap:12px;flex-wrap:wrap;
+  position: relative;
+  z-index: 25; /* above TOPOLO hero-front layer */
+}
+.btn-ink{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  border:1.5px solid var(--ink);color:var(--ink);padding:10px 20px;
+  text-decoration:none;transition:all .2s;background:transparent;cursor:none;
+}
+.btn-ink:hover{background:var(--ink);color:var(--paper)}
+.btn-amber{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  border:1.5px solid var(--amber);color:var(--amber);padding:10px 20px;
+  text-decoration:none;transition:all .2s;background:transparent;cursor:none;
+}
+.btn-amber:hover{background:var(--amber);color:var(--cream)}
+
+.btn-profile-highlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  background: var(--rust);
+  color: var(--paper);
+  padding: 10px 20px;
+  border: none;
+  cursor: none;
+  transition: all .25s ease;
+}
+.btn-profile-highlight:hover {
+  background: var(--ink);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(26,18,8,0.15);
+}
+
+.hero-wire{
+  position:absolute;right:5vw;bottom:20px;
+  width:1px;background:linear-gradient(to bottom,transparent,var(--wire) 30%,var(--wire) 70%,transparent);
+  display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:12px;align-items:center;gap:4px;
+  z-index: 25;
+}
+.hero-wire span{writing-mode:vertical-lr;font-family:var(--mono);font-size:.55rem;color:var(--wire);letter-spacing:.12em}
+.hero-wire-arrow{font-size:.8rem;color:var(--wire);animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+/* ═══════════════════════════════
+   ABOUT
+═══════════════════════════════ */
+#about{
+  color:var(--paper);
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  align-items:center;
+  gap:32px;
+}
+.about-label{font-family:var(--mono);font-size:.65rem;letter-spacing:.14em;color:var(--wire);text-transform:uppercase;margin-bottom:8px}
+.about-title{font-family:var(--display);font-size:clamp(2.5rem, 5.5vw, 4.5rem);line-height:.95;letter-spacing:.02em;margin-bottom:16px}
+.about-title em{color:var(--amber-light);font-style:normal}
+.about-body p{font-size:.88rem;line-height:1.6;color:rgba(240,235,225,.7);margin-bottom:12px}
+.about-stats{display:flex;gap:32px;margin-top:20px;flex-wrap:wrap}
+.stat-num{font-family:var(--display);font-size:2.8rem;color:var(--paper);line-height:1}
+.stat-num em{color:var(--amber-light);font-style:normal}
+.stat-label{font-family:var(--mono);font-size:.58rem;color:var(--wire);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+
+.about-right{position:relative;padding:10px 0}
+.about-ruled{
+  width:100%;height:100%;min-height:300px;
+  border:1px solid rgba(196,184,154,.2);
+  padding:20px;
+  background:rgba(240,235,225,.04);
+  position:relative;
+}
+.about-ruled::before{
+  content:'';position:absolute;left:36px;top:0;bottom:0;width:1px;
+  background:rgba(193,127,36,.15);
+}
+.ruled-line{
+  border-bottom:1px solid rgba(196,184,154,.12);
+  padding:8px 0 8px 24px;
+  font-family:var(--mono);font-size:.72rem;color:rgba(240,235,225,.6);
+  display:flex;align-items:center;gap:10px;
+}
+.ruled-line strong{color:var(--amber-light);font-weight:500}
+.ruled-line .dot{width:4px;height:4px;border-radius:50%;background:var(--amber);flex-shrink:0}
+
+/* ═══════════════════════════════
+   SKILLS
+═══════════════════════════════ */
+#skills{
+  justify-content: flex-start;
+}
+.skills-top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.skills-title{font-family:var(--display);font-size:clamp(2.5rem, 5vw, 4.5rem);line-height:.95;letter-spacing:.02em}
+.skills-note{font-family:var(--mono);font-size:.65rem;color:var(--ink2);max-width:220px;line-height:1.5;text-align:right;opacity:.6}
+
+.skills-mixer-hub {
+  background: rgba(26,18,8,0.04);
+  border: 1px solid var(--wire);
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+}
+.mixer-metrics {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.mixer-pill {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+.mixer-btn-clear {
+  background: transparent;
+  border: 1px dashed var(--ink);
+  padding: 2px 8px;
+  cursor: none;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  transition: all 0.2s;
+}
+
+.skills-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:var(--wire);
+  position: relative;
+  z-index: 10;
+  overflow: hidden;
+}
+.skill-item{
+  background:var(--paper2);
+  padding:16px 20px;
+  transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);
+  position:relative;
+  overflow:hidden;
+}
+.skill-cat{font-family:var(--mono);font-size:.52rem;letter-spacing:.14em;color:var(--amber);text-transform:uppercase;margin-bottom:6px}
+.skill-icon-name{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.skill-icon{width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.skill-icon svg {width: 100%; height: 100%;}
+.skill-name{font-size:.85rem;font-weight:700;color:var(--ink)}
+.skill-bar-bg{height:2px;background:var(--wire)}
+.skill-bar-fill{height:100%;background:var(--ink);width:0;transition:width 1.3s cubic-bezier(.4,0,.2,1)}
+.skill-pct{position:absolute;bottom:16px;right:20px;font-family:var(--mono);font-size:.6rem;color:var(--wire)}
+
+/* ═══════════════════════════════
+   PROJECTS
+═══════════════════════════════ */
+#projects{
+  justify-content: flex-start;
+}
+.proj-top{margin-bottom:24px;position: relative;z-index: 12;}
+.proj-title{font-family:var(--display);font-size:clamp(2.5rem, 5vw, 4.5rem);line-height:.95;margin-bottom:12px}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap}
+.filter-btn{
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
+  border:1px solid var(--wire);background:transparent;color:var(--ink2);
+  padding:4px 12px;cursor:none;transition:all .2s;
+}
+.filter-btn.active,.filter-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+.proj-list{
+  border-top:1px solid var(--wire);
+  position: relative;
+  z-index: 12;
+  overflow-y: auto;
+  max-height: calc(100dvh - 280px);
+}
+.proj-row{
+  border-bottom:1px solid var(--wire);
+  overflow:hidden;
+  transition:background .2s;
+}
+.proj-header{
+  display:flex;align-items:center;padding:16px 0;
+  cursor:none;gap:16px;
+}
+.proj-num{font-family:var(--mono);font-size:.6rem;color:var(--wire);width:20px;flex-shrink:0}
+.proj-hcat{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);width:90px;flex-shrink:0}
+.proj-hname{font-family:var(--display);font-size:clamp(1.1rem, 2.5vw, 1.8rem);flex:1;color:var(--ink);letter-spacing:.02em}
+.proj-hstack{display:flex;gap:6px;align-items:center;margin-left:auto}
+.proj-hstack svg{width:16px;height:16px;opacity:.6}
+.proj-toggle{
+  width:26px;height:26px;border:1px solid var(--wire);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;color:var(--ink);flex-shrink:0;
+  transition:transform .3s,background .2s;font-family:var(--mono);
+}
+.proj-body{
+  max-height:0;overflow:hidden;
+  transition:max-height .4s cubic-bezier(0.16, 1, 0.3, 1),padding .3s;
+  padding:0 0 0 36px;
+}
+.proj-row.open .proj-body{
+  max-height: 250px;
+  padding-bottom:16px;
+}
+.proj-body-inner{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-right:16px}
+.pbsect h4{font-family:var(--mono);font-size:.55rem;letter-spacing:.12em;color:var(--amber);text-transform:uppercase;margin-bottom:4px}
+.pbsect p,.pbsect li{font-size:.78rem;color:var(--ink2);line-height:1.5}
+.pbsect ul{list-style:none}
+.pbsect ul li::before{content:'→ ';color:var(--amber)}
+.proj-btns{display:flex;gap:8px;margin-top:12px}
+.pb{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border:1.5px solid var(--ink);cursor:none;transition:all .2s;text-decoration:none;color:var(--ink)}
+
+/* ═══════════════════════════════
+   JOURNEY
+═══════════════════════════════ */
+#journey{
+  color:var(--paper);
+  justify-content: center;
+}
+.journey-top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:40px;flex-wrap:wrap;gap:16px}
+.journey-title{font-family:var(--display);font-size:clamp(2.5rem, 5vw, 4.5rem);line-height:.95;color:var(--paper)}
+.journey-sub{font-family:var(--mono);font-size:.65rem;color:var(--wire);max-width:200px;line-height:1.5;text-align:right}
+.timeline-track-wrap{overflow-x:auto;padding-bottom:12px;-ms-overflow-style:none;scrollbar-width:none;position: relative;z-index: 12;}
+.timeline-track-wrap::-webkit-scrollbar{display:none}
+.timeline-track{display:flex;gap:0;position:relative;min-width:max-content}
+.timeline-track::before{
+  content:'';position:absolute;top:18px;left:0;right:0;height:1px;
+  background:rgba(196,184,154,.25);
+}
+.t-item{width:220px;padding:0 20px 0 0;flex-shrink:0;position:relative}
+.t-dot{
+  width:10px;height:10px;border-radius:50%;
+  border:2px solid var(--amber);background:#2A1F0E;
+  margin-bottom:16px;position:relative;z-index:1;
+  transition:background .2s;
+}
+.t-date{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;color:var(--wire);margin-bottom:6px}
+.t-title{font-size:.85rem;font-weight:700;color:var(--paper);margin-bottom:6px}
+.t-sub{font-size:.75rem;line-height:1.5;color:rgba(240,235,225,.55)}
+
+/* ═══════════════════════════════
+   CONTACT
+═══════════════════════════════ */
+#contact{
+  padding: 80px 5vw 80px;
+}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;max-width:1100px;margin:0 auto;width:100%;position: relative;z-index: 12;}
+.contact-label{font-family:var(--mono);font-size:.65rem;letter-spacing:.14em;color:rgba(26,18,8,.5);text-transform:uppercase;margin-bottom:8px}
+.contact-title{font-family:var(--display);font-size:clamp(2.5rem, 5.5vw, 4.5rem);line-height:.92;color:var(--ink);margin-bottom:16px}
+.contact-desc{font-size:.88rem;line-height:1.6;color:rgba(26,18,8,.7);margin-bottom:20px}
+.contact-links{display:flex;flex-direction:row;flex-wrap:wrap;gap:12px}
+.c-link{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.78rem;font-weight:600;color:var(--ink);
+  text-decoration:none;padding:6px 12px;
+  border: 1px solid rgba(26,18,8,.15);
+  border-radius: 4px;
+  transition:all .2s;
+}
+.c-link:hover{background: rgba(26,18,8,.05); transform: translateY(-1px);}
+.c-link svg{width:14px;height:14px;flex-shrink:0}
+
+.contact-form{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(26,18,8,.6)}
+.form-input,.form-textarea{
+  background:rgba(26,18,8,.06);border:1.5px solid rgba(26,18,8,.2);
+  color:var(--ink);font-family:'Inter',sans-serif;font-size:.85rem;
+  padding:8px 12px;outline:none;resize:none;
+  transition:border-color .2s,background .2s;width:100%;
+}
+.form-input:focus,.form-textarea:focus{border-color:var(--ink);background:rgba(26,18,8,.1)}
+.form-textarea{min-height:70px}
+.form-submit{
+  background:var(--ink);color:var(--paper);border:none;
+  font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  padding:10px 20px;cursor:none;align-self:flex-start;
+  display:flex;align-items:center;gap:6px;
+  transition:background .2s;
+}
+
+.contact-footer{
+  position:absolute;bottom:0;left:0;right:0;
+  border-top:1px solid rgba(26,18,8,.15);
+  padding:12px 5vw;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  z-index: 12;
+}
+.cf-brand{font-family:var(--display);font-size:1rem;color:var(--ink)}
+.cf-copy{font-family:var(--mono);font-size:.58rem;color:rgba(26,18,8,.5)}
+.cf-links{display:flex;gap:8px}
+.cf-link{width:28px;height:28px;border:1px solid rgba(26,18,8,.25);display:flex;align-items:center;justify-content:center;color:var(--ink);transition:background .2s;text-decoration:none}
+.cf-link svg{width:12px;height:12px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);z-index:9990;background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;padding:12px 24px;opacity:0;transition:all .35s;pointer-events:none;border-bottom:2px solid var(--amber)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── REVEAL ANIMATIONS ── */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+.reveal-left{opacity:0;transform:translateX(-20px);transition:opacity .6s ease,transform .6s ease}
+.reveal-left.visible{opacity:1;transform:none}
+.reveal-right{opacity:0;transform:translateX(20px);transition:opacity .6s ease,transform .6s ease}
+.reveal-right.visible{opacity:1;transform:none}
+
+/* ── PROGRESS BAR ── */
+#progress-bar{position:fixed;top:0;left:0;height:2px;background:var(--amber);z-index:200;width:0;transition:width .1s}
+
+/* ══════════════════════════════════════════════════
+   DEVELOPER PROFILE MODAL HUB
+══════════════════════════════════════════════════ */
+#dev-profile-page {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: var(--ink);
+  color: var(--paper);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(30px) scale(0.99);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+#dev-profile-page.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateY(0) scale(1);
+}
+.profile-header {
+  height: 60px;
+  border-bottom: 1px solid rgba(196,184,154,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5vw;
+}
+.profile-brand {
+  font-family: var(--display);
+  font-size: 1.4rem;
+  color: var(--paper);
+}
+.profile-brand span { color: var(--amber-light); }
+.profile-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px 5vw;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+.profile-left-col { display: flex; flex-direction: column; gap: 20px; }
+.dev-photo-frame {
+  width: 100%;
+  aspect-ratio: 1 / 1.15;
+  border: 1px solid rgba(196,184,154,0.2);
+  background: rgba(240,235,225,0.03);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dev-photo-frame::before {
+  content: '';
+  position: absolute;
+  top: 10px; left: 10px; right: 10px; bottom: 10px;
+  border: 1px dashed rgba(196,184,154,0.15);
+}
+.dev-photo-placeholder { width: 75%; height: 75%; opacity: 0.85; }
+.dev-short-stats {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  line-height: 1.7;
+  color: rgba(240,235,225,0.6);
+  border-left: 2px solid var(--amber);
+  padding-left: 12px;
+}
+.profile-right-col { display: flex; flex-direction: column; gap: 24px; }
+.dev-intro h2 {
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 0.95;
+  margin-bottom: 12px;
+}
+.dev-intro h2 em { font-style: normal; color: var(--amber-light); }
+.dev-intro p { font-size: 0.88rem; line-height: 1.7; color: rgba(240,235,225,0.7); }
+.detail-block { border-top: 1px solid rgba(196,184,154,0.1); padding-top: 16px; }
+.detail-block h3 {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--amber-light);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.radar-item { margin-bottom: 10px; }
+.radar-label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.65rem; color: rgba(240,235,225,0.7); margin-bottom: 4px; }
+.radar-bar-bg { height: 2px; background: rgba(196,184,154,0.2); }
+.radar-bar-fill { height: 100%; background: var(--amber-light); width: 0; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+.philosophy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.philosophy-item h4 { font-size: 0.8rem; color: var(--paper); margin-bottom: 6px; }
+.philosophy-item p { font-size: 0.75rem; color: rgba(240,235,225,0.55); line-height: 1.5; }
+
+/* ── MOBILE SANDBOX OVERLAY ── */
+#live-preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  background: rgba(26,18,8,0.96);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#live-preview-overlay.active { opacity: 1; pointer-events: all; }
+.preview-nav-bar {
+  height: 56px;
+  background: var(--ink);
+  border-bottom: 1px solid rgba(196,184,154,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4vw;
+  color: var(--paper);
+}
+.preview-actions { display: flex; align-items: center; gap: 10px; }
+.preview-viewport-toggle {
+  background: transparent;
+  border: 1px solid rgba(196,184,154,0.3);
+  color: var(--paper);
+  padding: 4px 10px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  cursor: none;
+}
+.preview-viewport-toggle.active { background: var(--amber); border-color: var(--amber); }
+.btn-close-sandbox { background: var(--rust); border: none; color: var(--paper); padding: 6px 12px; font-family: var(--mono); font-size: 0.65rem; cursor: none; }
+.sandbox-frame-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.sandbox-device-mockup {
+  background: var(--cream);
+  border: 8px solid #1c1c1c;
+  border-radius: 8px;
+  box-shadow: 0 16px 50px rgba(0,0,0,0.5);
+  transition: width 0.3s ease, height 0.3s ease;
+  overflow-y: auto;
+}
+.device-desktop { width: 95%; height: 95%; }
+.device-tablet { width: 500px; height: 80%; }
+.device-mobile { width: 320px; height: 75%; }
+
+/* ── CONSOLE DIAGNOSTICS ── */
+#system-diagnostics-deck {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  width: 240px;
+  background: rgba(26,18,8,0.95);
+  border: 1px solid var(--wire);
+  border-radius: 4px;
+  z-index: 400;
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  padding: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(5px);
+  transition: all 0.25s ease;
+}
+#system-diagnostics-deck.visible { opacity: 1; pointer-events: all; transform: translateY(0); }
+.diagnostics-header { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: bold; color: var(--amber-light); }
+.diagnostic-line { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px solid rgba(196,184,154,0.08); }
+.diag-metric { color: var(--amber-light); }
+
+/* ── MIXED SKILL ACTIVE STATE ── */
+.skill-item.mixed-active {
+  background: var(--ink) !important;
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+.skill-item.mixed-active .skill-name,
+.skill-item.mixed-active .skill-cat,
+.skill-item.mixed-active .skill-pct { color: var(--paper) !important; }
+.skill-item.mixed-active .skill-bar-fill { background: var(--amber-light) !important; }
+.skill-item.mixed-active .skill-bar-bg { background: rgba(255,255,255,0.2) !important; }
+
+/* ── CLOSE PROFILE BUTTON ── */
+.btn-close-profile {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid rgba(196,184,154,0.3);
+  color: var(--paper);
+  padding: 6px 16px;
+  cursor: none;
+  transition: all 0.2s;
+  font-family: var(--mono);
+}
+.btn-close-profile:hover { background: rgba(196,184,154,0.1); }
+
+/* ═══════════════════════════════
+   RESPONSIVE
+═══════════════════════════════ */
+@media(max-width: 900px) {
+  .profile-content { grid-template-columns: 1fr; gap: 24px; padding: 20px 5vw; }
+  .philosophy-grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width:768px){
+  .nav-links, .nav-hire, .nav-profile-btn { display:none !important; }
+  .nav-mob-btn { display:block !important; }
+
+  .snap {
+    padding: 72px 6vw 32px !important;
+    justify-content: center;
+  }
+
+  #about {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+  .about-right { display:none !important; }
+  .about-title { margin-bottom: 8px !important; }
+  .about-body p { font-size: 0.8rem !important; margin-bottom: 8px !important; }
+  .about-stats { margin-top: 8px !important; gap: 20px !important; }
+  .stat-num { font-size: 2.2rem !important; }
+
+  .skills-top { margin-bottom: 12px !important; }
+  .skills-mixer-hub { padding: 6px 12px !important; margin-bottom: 12px !important; font-size: 0.6rem !important; }
+  .skills-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 1px !important;
+    max-height: calc(100dvh - 240px);
+    overflow-y: auto;
+  }
+  .skill-item { padding: 12px 14px !important; }
+  .skill-name { font-size: 0.78rem !important; }
+  .skill-cat { font-size: 0.48rem !important; margin-bottom: 4px !important; }
+  .skill-icon-name { margin-bottom: 8px !important; }
+
+  .proj-top { margin-bottom: 16px !important; }
+  .proj-list { max-height: calc(100dvh - 220px) !important; }
+  .proj-header { padding: 12px 0 !important; }
+  .proj-hcat { width: 70px !important; font-size: 0.5rem !important; }
+  .proj-hstack { display: none !important; }
+  .proj-row.open .proj-body { max-height: 180px !important; }
+  .proj-body-inner { grid-template-columns: 1fr !important; gap: 8px !important; }
+
+  .journey-top { margin-bottom: 24px !important; }
+  .t-item { width: 180px !important; }
+
+  #contact { padding-bottom: 60px !important; }
+  .contact-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
+  .contact-title { margin-bottom: 8px !important; }
+  .contact-desc { font-size: 0.8rem !important; margin-bottom: 12px !important; }
+  .contact-links { gap: 8px !important; }
+  .c-link { padding: 4px 10px !important; font-size: 0.7rem !important; }
+  .contact-form { gap: 6px !important; }
+  .form-textarea { min-height: 52px !important; }
+  .form-submit { padding: 8px 16px !important; font-size: 0.65rem !important; }
+  .contact-footer { padding: 8px 6vw !important; }
+  .cf-brand { font-size: 0.85rem !important; }
+}
+
+@media(max-height: 600px) {
+  .about-body p { display: none; }
+  .skills-mixer-hub { display: none !important; }
+  .contact-desc { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- LAYER 0: BACKGROUND COLOR -->
+<div id="bg-layer-underlay"></div>
+
+<!-- CURSOR -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- PROGRESS BAR -->
+<div id="progress-bar"></div>
+
+<!--
+  ══════════════════════════════════════════════════
+  TOPOLO 3D TEXT — THE LAYERING LOGIC:
+
+  • On Hero (scroll = 0):    z-index 20  → FRONT of hero content
+                              opacity ~0.55 → visible, bold, dramatic
+                              transform: pulled close, slight tilt
+
+  • Scrolling away from hero: z-index smoothly swaps to 5 (BEHIND content)
+                               opacity drops to ~0.10 → atmospheric watermark
+
+  • On all other sections:   z-index 5   → MIDDLE layer watermark
+                              opacity ~0.08–0.14 → ghost behind content
+  ══════════════════════════════════════════════════
+-->
+<div id="topolo-3d-text-layer" class="topolo-hero-front">
+  <div id="topolo-3d-text">TOPOLO</div>
+</div>
+
+<!-- MOBILE DRAWER MENU -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#hero" onclick="closeMob()">Home</a>
+  <a href="#about" onclick="closeMob()">About</a>
+  <a href="#skills" onclick="closeMob()">Skills</a>
+  <a href="#projects" onclick="closeMob()">Projects</a>
+  <a href="#journey" onclick="closeMob()">Journey</a>
+  <a href="#contact" onclick="closeMob()">Contact</a>
+  <button class="mob-prof" onclick="openDevProfile(); closeMob();">Dev Profile</button>
+</div>
+
+<!-- NAVIGATION BAR — z:200, always on top -->
+<nav>
+  <div class="nav-logo">Topolo <em>Web Dev</em></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#journey">Journey</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right-btns">
+    <button class="nav-profile-btn" onclick="openDevProfile()">Dev Profile</button>
+    <a href="#contact" class="nav-hire">Hire Me</a>
+  </div>
+  <button class="nav-mob-btn" onclick="toggleMob()">☰</button>
+</nav>
+
+<div id="scroll-container">
+
+<!-- ═══ HERO ═══ -->
+<section class="snap" id="hero">
+  <!-- z:25 — above TOPOLO front layer, always readable -->
+  <div class="hero-mono" style="z-index:8;">Available for freelance &amp; internships</div>
+
+  <!--
+    This invisible placeholder reserves the vertical space where TOPOLO floats.
+    The actual TOPOLO text is the fixed #topolo-3d-text-layer.
+    On Hero, TOPOLO appears to be part of the hero layout because it's
+    positioned at the same visual center AND has z-index:20 (above hero body text
+    at z:8, but below the tagline/buttons at z:25).
+  -->
+  <div class="hero-title-placeholder" aria-hidden="true">
+    Topolo
+    <em>Web Dev</em>
+  </div>
+
+  <div class="hero-sub-row">
+    <p class="hero-tagline reveal">Building clean, scalable and modern digital solutions — from landing pages to full ERP systems.</p>
+    <div class="hero-typed-wrap reveal">
+      <span>// currently building&nbsp;</span>
+      <span class="hero-typed" id="typedText"></span><span class="cursor"></span>
+    </div>
+  </div>
+
+  <div class="hero-btns reveal">
+    <a href="#projects" class="btn-ink">
+      View Projects
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 256 256"><path fill="currentColor" d="m224.49 136.49l-72 72a12 12 0 0 1-17-17L187 140H40a12 12 0 0 1 0-24h147l-51.49-51.52a12 12 0 0 1 17-17l72 72a12 12 0 0 1-.02 17.01"/></svg>
+    </a>
+    <button class="btn-profile-highlight" onclick="openDevProfile()">
+      Open Dev Profile
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="17" y1="11" x2="23" y2="11"/></svg>
+    </button>
+  </div>
+
+  <div class="hero-wire">
+    <span>Scroll</span>
+    <div class="hero-wire-arrow">↓</div>
+  </div>
+</section>
+
+<!-- ═══ ABOUT ═══ -->
+<section class="snap" id="about">
+  <div class="reveal-left">
+    <div class="about-label">// about</div>
+    <h2 class="about-title">Solo dev.<br><em>Full-stack</em><br>mindset.</h2>
+    <div class="about-body">
+      <p>I'm a freelance IT student developer building clean, modern web solutions. My approach blends precise engineering with purposeful design — every pixel earns its place.</p>
+      <p>Currently pursuing my Bachelor's in IT. Two years in, I've turned real-world problems into working software.</p>
+    </div>
+    <div class="about-stats">
+      <div>
+        <div class="stat-num">2<em>+</em></div>
+        <div class="stat-label">Years Coding</div>
+      </div>
+      <div>
+        <div class="stat-num">12<em>+</em></div>
+        <div class="stat-label">Projects Done</div>
+      </div>
+      <div>
+        <div class="stat-num">6<em>+</em></div>
+        <div class="stat-label">Tech Stacks</div>
+      </div>
+    </div>
+  </div>
+  <div class="about-right reveal-right">
+    <div class="about-ruled">
+      <div class="ruled-line"><span class="dot"></span><strong>Specialty —</strong> Web Development</div>
+      <div class="ruled-line"><span class="dot"></span><strong>Background —</strong> IT Bachelor's Degree</div>
+      <div class="ruled-line"><span class="dot"></span><strong>Mode —</strong> Freelance, Remote</div>
+      <div class="ruled-line"><span class="dot"></span><strong>Available —</strong> Internships &amp; Clients</div>
+      <div class="ruled-line"><span class="dot"></span><strong>Frontend —</strong> HTML, CSS, JS, React</div>
+      <div class="ruled-line"><span class="dot"></span><strong>Backend —</strong> Node.js, PHP</div>
+      <div class="ruled-line"><span class="dot"></span><strong>Database —</strong> PostgreSQL, MySQL</div>
+      <div class="ruled-line"><span class="dot"></span><strong>Systems —</strong> ERP, Web Apps</div>
+      <div class="ruled-line"><span class="dot"></span><strong>Status —</strong> Open to work ✓</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SKILLS ═══ -->
+<section class="snap" id="skills">
+  <div class="skills-top">
+    <h2 class="skills-title reveal">What I<br>Work With</h2>
+    <div class="skills-note reveal">A growing stack of tools I use to ship real products.</div>
+  </div>
+
+  <div class="skills-mixer-hub reveal">
+    <span>💡 <strong>Skill Mixer:</strong> Click multiple skill blocks to build a tech configuration blueprint.</span>
+    <div class="mixer-metrics">
+      <span>Score: <strong class="mixer-pill" id="mixer-composite-score">0</strong></span>
+      <button class="mixer-btn-clear" onclick="clearSkillMixer()">Reset</button>
+    </div>
+  </div>
+
+  <div class="skills-grid">
+    <div class="skill-item reveal" onclick="toggleMixerSkill(this, 92)">
+      <div class="skill-cat">Frontend</div>
+      <div class="skill-icon-name">
+        <div class="skill-icon"><svg xmlns="http://www.w3.org/2000/svg" width="0.71em" height="1em" viewBox="0 0 256 361"><path fill="#e44d26" d="m255.555 70.766l-23.241 260.36l-104.47 28.962l-104.182-28.922L.445 70.766z"/><path fill="#f16529" d="m128 337.95l84.417-23.403l19.86-222.49H128z"/><path fill="#ebebeb" d="M82.82 155.932H128v-31.937H47.917l.764 8.568l7.85 88.01H128v-31.937H85.739zm7.198 80.61h-32.06l4.474 50.146l65.421 18.16l.147-.04V271.58l-.14.037l-35.568-9.604z"/><path fill="#fff" d="M127.89 220.573h39.327l-3.708 41.42l-35.62 9.614v33.226l65.473-18.145l.48-5.396l7.506-84.08l.779-8.576H127.89zm0-64.719v.078h77.143l.64-7.178l1.456-16.191l.763-8.568H127.89z"/></svg></div>
+        <div class="skill-name">HTML5</div>
+      </div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="92"></div></div>
+      <div class="skill-pct">92%</div>
+    </div>
+
+    <div class="skill-item reveal" onclick="toggleMixerSkill(this, 88)">
+      <div class="skill-cat">Frontend</div>
+      <div class="skill-icon-name">
+        <div class="skill-icon"><svg xmlns="http://www.w3.org/2000/svg" width="0.71em" height="1em" viewBox="0 0 256 361"><path fill="#264DE4" d="M127.844 360.088L23.662 331.166L.445 70.766h255.11l-23.241 260.36z"/><path fill="#2965F1" d="m212.417 314.547l19.86-222.49H128V337.95z"/><path fill="#EBEBEB" d="m53.669 188.636l2.862 31.937H128v-31.937zm-5.752-64.641l2.903 31.937H128v-31.937zM128 271.58l-.14.037l-35.568-9.604l-2.274-25.471h-32.06l4.474 50.146l65.421 18.16l.147-.04z"/><path fill="#FFF" d="m202.127 188.636l5.765-64.641H127.89v31.937h45.002l-2.906 32.704H127.89v31.937h39.327l-3.708 41.42l-35.62 9.614v33.226l65.473-18.145l.48-5.396l7.506-84.08z"/></svg></div>
+        <div class="skill-name">CSS3</div>
+      </div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="88"></div></div>
+      <div class="skill-pct">88%</div>
+    </div>
+
+    <div class="skill-item reveal" onclick="toggleMixerSkill(this, 82)">
+      <div class="skill-cat">Frontend</div>
+      <div class="skill-icon-name">
+        <div class="skill-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 256 256"><path fill="#f7df1e" d="M0 0h256v256H0z"/><path d="m67.312 213.932l19.59-11.856c3.78 6.701 7.218 12.371 15.465 12.371c7.905 0 12.89-3.092 12.89-15.12v-81.798h24.057v82.138c0 24.917-14.606 36.259-35.916 36.259c-19.245 0-30.416-9.967-36.087-21.996m85.07-2.576l19.588-11.341c5.157 8.421 11.859 14.607 23.715 14.607c9.969 0 16.325-4.984 16.325-11.858c0-8.248-6.53-11.17-17.528-15.98l-6.013-2.58c-17.357-7.387-28.87-16.667-28.87-36.257c0-18.044 13.747-31.792 35.228-31.792c15.294 0 26.292 5.328 34.196 19.247l-18.732 12.03c-4.125-7.389-8.591-10.31-15.465-10.31c-7.046 0-11.514 4.468-11.514 10.31c0 7.217 4.468 10.14 14.778 14.608l6.014 2.577c20.45 8.765 31.963 17.7 31.963 37.804c0 21.654-17.012 33.51-39.867 33.51c-22.339 0-36.774-10.654-43.819-24.574"/></svg></div>
+        <div class="skill-name">JavaScript</div>
+      </div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="82"></div></div>
+      <div class="skill-pct">82%</div>
+    </div>
+
+    <div class="skill-item reveal" onclick="toggleMixerSkill(this, 70)">
+      <div class="skill-cat">Framework</div>
+      <div class="skill-icon-name">
+        <div class="skill-icon"><svg xmlns="http://www.w3.org/2000/svg" width="1.13em" height="1em" viewBox="0 0 256 228"><path fill="#00d8ff" d="M210.483 73.824a172 172 0 0 0-8.24-2.597c.465-1.9.893-3.777 1.273-5.621c6.238-30.281 2.16-54.676-11.769-62.708c-13.355-7.7-35.196.329-57.254 19.526a171 171 0 0 0-6.375 5.848a156 156 0 0 0-4.241-3.917C100.759 3.829 77.587-4.822 63.673 3.233C50.33 10.957 46.379 33.89 51.995 62.588a171 171 0 0 0 1.892 8.48c-3.28.932-6.445 1.924-9.474 2.98C17.309 83.498 0 98.307 0 113.668c0 15.865 18.582 31.778 46.812 41.427a146 146 0 0 0 6.921 2.165a168 168 0 0 0-2.01 9.138c-5.354 28.2-1.173 50.591 12.134 58.266c13.744 7.926 36.812-.22 59.273-19.855a146 146 0 0 0 5.342-4.923a168 168 0 0 0 6.92 6.314c21.758 18.722 43.246 26.282 56.54 18.586c13.731-7.949 18.194-32.003 12.4-61.268a145 145 0 0 0-1.535-6.842c1.62-.48 3.21-.974 4.76-1.488c29.348-9.723 48.443-25.443 48.443-41.52c0-15.417-17.868-30.326-45.517-39.844m-6.365 70.984q-2.102.694-4.3 1.345c-3.24-10.257-7.612-21.163-12.963-32.432c5.106-11 9.31-21.767 12.459-31.957c2.619.758 5.16 1.557 7.61 2.4c23.69 8.156 38.14 20.213 38.14 29.504c0 9.896-15.606 22.743-40.946 31.14m-10.514 20.834c2.562 12.94 2.927 24.64 1.23 33.787c-1.524 8.219-4.59 13.698-8.382 15.893c-8.067 4.67-25.32-1.4-43.927-17.412a157 157 0 0 1-6.437-5.87c7.214-7.889 14.423-17.06 21.459-27.246c12.376-1.098 24.068-2.894 34.671-5.345q.785 3.162 1.386 6.193M87.276 214.515c-7.882 2.783-14.16 2.863-17.955.675c-8.075-4.657-11.432-22.636-6.853-46.752a157 157 0 0 1 1.869-8.499c10.486 2.32 22.093 3.988 34.498 4.994c7.084 9.967 14.501 19.128 21.976 27.15a135 135 0 0 1-4.877 4.492c-9.933 8.682-19.886 14.842-28.658 17.94M50.35 144.747c-12.483-4.267-22.792-9.812-29.858-15.863c-6.35-5.437-9.555-10.836-9.555-15.216c0-9.322 13.897-21.212 37.076-29.293c2.813-.98 5.757-1.905 8.812-2.773c3.204 10.42 7.406 21.315 12.477 32.332c-5.137 11.18-9.399 22.249-12.634 32.792a135 135 0 0 1-6.318-1.979m12.378-84.26c-4.811-24.587-1.616-43.134 6.425-47.789c8.564-4.958 27.502 2.111 47.463 19.835a144 144 0 0 1 3.841 3.545c-7.438 7.987-14.787 17.08-21.808 26.988c-12.04 1.116-23.565 2.908-34.161 5.309a160 160 0 0 1-1.76-7.887m110.427 27.268a348 348 0 0 0-7.785-12.803c8.168 1.033 15.994 2.404 23.343 4.08c-2.206 7.072-4.956 14.465-8.193 22.045a381 381 0 0 0-7.365-13.322m-45.032-43.861c5.044 5.465 10.096 11.566 15.065 18.186a322 322 0 0 0-30.257-.006c4.974-6.559 10.069-12.652 15.192-18.18M82.802 87.83a323 323 0 0 0-7.227 13.238c-3.184-7.553-5.909-14.98-8.134-22.152c7.304-1.634 15.093-2.97 23.209-3.984a322 322 0 0 0-7.848 12.897m8.081 65.352c-8.385-.936-16.291-2.203-23.593-3.793c2.26-7.3 5.045-14.885 8.298-22.6a321 321 0 0 0 7.257 13.246c2.594 4.48 5.28 8.868 8.038 13.147m37.542 31.03c-5.184-5.592-10.354-11.779-15.403-18.433c4.902.192 9.899.29 14.978.29c5.218 0 10.376-.117 15.453-.343c-4.985 6.774-10.018 12.97-15.028 18.486m52.198-57.817c3.422 7.8 6.306 15.345 8.596 22.52c-7.422 1.694-15.436 3.058-23.88 4.071a382 382 0 0 0 7.859-13.026a347 347 0 0 0 7.425-13.565m-16.898 8.101a359 359 0 0 1-12.281 19.815a329 329 0 0 1-23.444.823c-7.967 0-15.716-.248-23.178-.732a310 310 0 0 1-12.513-19.846h.001a307 307 0 0 1-10.923-20.627a310 310 0 0 1 10.89-20.637l-.001.001a307 307 0 0 1 12.413-19.761c7.613-.576 15.42-.876 23.31-.876H128c7.926 0 15.743.303 23.354.883a329 329 0 0 1 12.335 19.695a359 359 0 0 1 11.036 20.54a330 330 0 0 1-11 20.722m22.56-122.124c8.572 4.944 11.906 24.881 6.52 51.026q-.518 2.504-1.15 5.09c-10.622-2.452-22.155-4.275-34.23-5.408c-7.034-10.017-14.323-19.124-21.64-27.008a161 161 0 0 1 5.888-5.4c18.9-16.447 36.564-22.941 44.612-18.3M128 90.808c12.625 0 22.86 10.235 22.86 22.86s-10.235 22.86-22.86 22.86s-22.86-10.235-22.86-22.86s10.235-22.86 22.86-22.86"/></svg></div>
+        <div class="skill-name">React.js</div>
+      </div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="70"></div></div>
+      <div class="skill-pct">70%</div>
+    </div>
+
+    <div class="skill-item reveal" onclick="toggleMixerSkill(this, 65)">
+      <div class="skill-cat">Backend</div>
+      <div class="skill-icon-name">
+        <div class="skill-icon"><svg xmlns="http://www.w3.org/2000/svg" width="0.89em" height="1em" viewBox="0 0 256 289"><path fill="#539e43" d="M128 288.464c-3.975 0-7.685-1.06-11.13-2.915l-35.247-20.936c-5.3-2.915-2.65-3.975-1.06-4.505c7.155-2.385 8.48-2.915 15.9-7.156c.796-.53 1.856-.265 2.65.265l27.032 16.166c1.06.53 2.385.53 3.18 0l105.74-61.217c1.06-.53 1.59-1.59 1.59-2.915V83.08c0-1.325-.53-2.385-1.59-2.915l-105.74-60.953c-1.06-.53-2.385-.53-3.18 0L20.405 80.166c-1.06.53-1.59 1.855-1.59 2.915v122.17c0 1.06.53 2.385 1.59 2.915l28.887 16.695c15.636 7.95 25.44-1.325 25.44-10.6V93.68c0-1.59 1.326-3.18 3.181-3.18h13.516c1.59 0 3.18 1.325 3.18 3.18v120.58c0 20.936-11.396 33.126-31.272 33.126c-6.095 0-10.865 0-24.38-6.625l-27.827-15.9C4.24 220.885 0 213.465 0 205.515V83.346C0 75.396 4.24 67.976 11.13 64L116.87 2.783c6.625-3.71 15.635-3.71 22.26 0L244.87 64C251.76 67.975 256 75.395 256 83.346v122.17c0 7.95-4.24 15.37-11.13 19.345L139.13 286.08c-3.445 1.59-7.42 2.385-11.13 2.385m32.596-84.009c-46.377 0-55.917-21.2-55.917-39.221c0-1.59 1.325-3.18 3.18-3.18h13.78c1.59 0 2.916 1.06 2.916 2.65c2.12 14.045 8.215 20.936 36.306 20.936c22.261 0 31.802-5.035 31.802-16.96c0-6.891-2.65-11.926-37.367-15.372c-28.886-2.915-46.907-9.275-46.907-32.33c0-21.467 18.02-34.187 48.232-34.187c33.921 0 50.617 11.66 52.737 37.101q0 1.193-.795 2.385c-.53.53-1.325 1.06-2.12 1.06h-13.78c-1.326 0-2.65-1.06-2.916-2.385c-3.18-14.575-11.395-19.345-33.126-19.345c-24.38 0-27.296 8.48-27.296 14.84c0 7.686 3.445 10.07 36.306 14.31c32.597 4.24 47.967 10.336 47.967 33.127c-.265 23.321-19.345 36.571-53.002 36.571"/></svg></div>
+        <div class="skill-name">Node.js</div>
+      </div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="65"></div></div>
+      <div class="skill-pct">65%</div>
+    </div>
+
+    <div class="skill-item reveal" onclick="toggleMixerSkill(this, 75)">
+      <div class="skill-cat">Database</div>
+      <div class="skill-icon-name">
+        <div class="skill-icon"><svg xmlns="http://www.w3.org/2000/svg" width="0.97em" height="1em" viewBox="0 0 256 264"><path fill="#336791" d="M237.906 160.722c-29.74 6.135-31.785-3.934-31.785-3.934c31.4-46.593 44.527-105.736 33.2-120.211c-30.904-39.485-84.399-20.811-85.292-20.327l-.287.052c-5.876-1.22-12.451-1.946-19.842-2.067c-13.456-.22-23.664 3.528-31.41 9.402c0 0-95.43-39.314-90.991 49.444c.944 18.882 27.064 142.873 58.218 105.422c11.387-13.695 22.39-25.274 22.39-25.274c5.464 3.63 12.006 5.482 18.864 4.817l.533-.452c-.166 1.7-.09 3.363.213 5.332c-8.026 8.967-5.667 10.541-21.711 13.844c-16.235 3.346-6.698 9.302-.471 10.86c7.549 1.887 25.013 4.561 36.813-11.958l-.47 1.885c3.144 2.519 5.352 16.383 4.982 28.952c-.37 12.568-.617 21.197 1.86 27.937c2.479 6.74 4.948 21.905 26.04 17.386c17.623-3.777 26.756-13.564 28.027-29.89c.901-11.606 2.942-9.89 3.07-20.267l1.637-4.912c1.887-15.733.3-20.809 11.157-18.448l2.64.232c7.99.363 18.45-1.286 24.589-4.139c13.218-6.134 21.058-16.377 8.024-13.686z"/></svg></div>
+        <div class="skill-name">PostgreSQL</div>
+      </div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="75"></div></div>
+      <div class="skill-pct">75%</div>
+    </div>
+
+    <div class="skill-item reveal" onclick="toggleMixerSkill(this, 80)">
+      <div class="skill-cat">Database</div>
+      <div class="skill-icon-name">
+        <div class="skill-icon" style="font-size:22px">🗄️</div>
+        <div class="skill-name">DB Design</div>
+      </div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="80"></div></div>
+      <div class="skill-pct">80%</div>
+    </div>
+
+    <div class="skill-item reveal" onclick="toggleMixerSkill(this, 68)">
+      <div class="skill-cat">Systems</div>
+      <div class="skill-icon-name">
+        <div class="skill-icon" style="font-size:22px">📊</div>
+        <div class="skill-name">ERP Systems</div>
+      </div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="68"></div></div>
+      <div class="skill-pct">68%</div>
+    </div>
+
+    <div class="skill-item reveal" onclick="toggleMixerSkill(this, 72)">
+      <div class="skill-cat">Design</div>
+      <div class="skill-icon-name">
+        <div class="skill-icon" style="font-size:22px">🎨</div>
+        <div class="skill-name">UI / UX</div>
+      </div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="72"></div></div>
+      <div class="skill-pct">72%</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PROJECTS ═══ -->
+<section class="snap" id="projects">
+  <div class="proj-top">
+    <h2 class="proj-title reveal">Projects<br>&amp; Case Studies</h2>
+    <div class="filter-row reveal" id="filterRow">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="landing">Landing Pages</button>
+      <button class="filter-btn" data-filter="database">Databases</button>
+      <button class="filter-btn" data-filter="erp">ERP Systems</button>
+      <button class="filter-btn" data-filter="webapp">Web Apps</button>
+    </div>
+  </div>
+
+  <div class="proj-list" id="projList">
+    <div class="proj-row reveal" data-category="landing">
+      <div class="proj-header" onclick="toggleProj(this)">
+        <div class="proj-num">01</div>
+        <div class="proj-hcat">Landing Page</div>
+        <div class="proj-hname">E-Commerce Storefront</div>
+        <div class="proj-hstack">
+          <svg xmlns="http://www.w3.org/2000/svg" width="0.71em" height="1em" viewBox="0 0 256 361"><path fill="#e44d26" d="m255.555 70.766l-23.241 260.36l-104.47 28.962l-104.182-28.922L.445 70.766z"/><path fill="#f16529" d="m128 337.95l84.417-23.403l19.86-222.49H128z"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="0.71em" height="1em" viewBox="0 0 256 361"><path fill="#264DE4" d="M127.844 360.088L23.662 331.166L.445 70.766h255.11l-23.241 260.36z"/><path fill="#2965F1" d="m212.417 314.547l19.86-222.49H128V337.95z"/></svg>
+        </div>
+        <div class="proj-toggle">+</div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-body-inner">
+          <div class="pbsect"><h4>Problem</h4><p>Needs high-converting visual setups without heavy CMS frameworks.</p></div>
+          <div class="pbsect"><h4>Solution</h4><p>Fluid, scrolling viewport structures with direct urgency CTAs.</p></div>
+          <div class="pbsect"><h4>Features</h4><ul><li>3D Product Showcases</li><li>Mobile sticky conversion CTAs</li></ul></div>
+          <div class="pbsect"><h4>Stack</h4><p>HTML5, CSS3, JS<div class="proj-btns"><button class="pb" onclick="openLiveSandbox('ecommerce')">Live Demo</button><a href="#" class="pb">Repo</a></div></p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-row reveal" data-category="database">
+      <div class="proj-header" onclick="toggleProj(this)">
+        <div class="proj-num">02</div>
+        <div class="proj-hcat">Database</div>
+        <div class="proj-hname">Inventory Management DB</div>
+        <div class="proj-hstack">
+          <svg xmlns="http://www.w3.org/2000/svg" width="0.97em" height="1em" viewBox="0 0 256 264"><path fill="#336791" d="M237.906 160.722c-29.74 6.135-31.785-3.934-31.785-3.934c31.4-46.593 44.527-105.736 33.2-120.211c-30.904-39.485-84.399-20.811-85.292-20.327l-.287.052c-5.876-1.22-12.451-1.946-19.842-2.067c-13.456-.22-23.664 3.528-31.41 9.402c0 0-95.43-39.314-90.991 49.444c.944 18.882 27.064 142.873 58.218 105.422c11.387-13.695 22.39-25.274 22.39-25.274c5.464 3.63 12.006 5.482 18.864 4.817l.533-.452c-.166 1.7-.09 3.363.213 5.332c-8.026 8.967-5.667 10.541-21.711 13.844c-16.235 3.346-6.698 9.302-.471 10.86c7.549 1.887 25.013 4.561 36.813-11.958l-.47 1.885c3.144 2.519 5.352 16.383 4.982 28.952c-.37 12.568-.617 21.197 1.86 27.937c2.479 6.74 4.948 21.905 26.04 17.386c17.623-3.777 26.756-13.564 28.027-29.89c.901-11.606 2.942-9.89 3.07-20.267l1.637-4.912c1.887-15.733.3-20.809 11.157-18.448l2.64.232c7.99.363 18.45-1.286 24.589-4.139c13.218-6.134 21.058-16.377 8.024-13.686z"/></svg>
+        </div>
+        <div class="proj-toggle">+</div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-body-inner">
+          <div class="pbsect"><h4>Problem</h4><p>Data loss on untracked stock updates across spreadsheets.</p></div>
+          <div class="pbsect"><h4>Solution</h4><p>PostgreSQL normalizing structures with update trigger rules.</p></div>
+          <div class="pbsect"><h4>Features</h4><ul><li>Auto stock triggers</li><li>Stored procedures</li></ul></div>
+          <div class="pbsect"><h4>Stack</h4><p>PostgreSQL, DB Tuning<div class="proj-btns"><button class="pb" onclick="openLiveSandbox('inventory')">Live Demo</button><a href="#" class="pb">Repo</a></div></p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-row reveal" data-category="erp">
+      <div class="proj-header" onclick="toggleProj(this)">
+        <div class="proj-num">03</div>
+        <div class="proj-hcat">ERP System</div>
+        <div class="proj-hname">School ERP Platform</div>
+        <div class="proj-toggle">+</div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-body-inner">
+          <div class="pbsect"><h4>Problem</h4><p>Disconnected files causing slow records processing.</p></div>
+          <div class="pbsect"><h4>Solution</h4><p>ERP ecosystem covering enrollments &amp; grade reports.</p></div>
+          <div class="pbsect"><h4>Features</h4><ul><li>Report generation</li><li>Attendance registers</li></ul></div>
+          <div class="pbsect"><h4>Stack</h4><p>HTML, JS, Postgres<div class="proj-btns"><button class="pb" onclick="openLiveSandbox('school')">Live Demo</button><a href="#" class="pb">Details</a></div></p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-row reveal" data-category="webapp">
+      <div class="proj-header" onclick="toggleProj(this)">
+        <div class="proj-num">04</div>
+        <div class="proj-hcat">Web App</div>
+        <div class="proj-hname">Task Manager App</div>
+        <div class="proj-toggle">+</div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-body-inner">
+          <div class="pbsect"><h4>Problem</h4><p>Complex interfaces that reduce operational focus.</p></div>
+          <div class="pbsect"><h4>Solution</h4><p>Decoupled backend endpoints with high-velocity Node architecture.</p></div>
+          <div class="pbsect"><h4>Features</h4><ul><li>Real-time sync</li><li>Kanban logic</li></ul></div>
+          <div class="pbsect"><h4>Stack</h4><p>React, Node.js, PostgreSQL<div class="proj-btns"><button class="pb" onclick="openLiveSandbox('taskmanager')">Live Demo</button><a href="#" class="pb">Repo</a></div></p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ JOURNEY ═══ -->
+<section class="snap" id="journey">
+  <div class="journey-top">
+    <h2 class="journey-title reveal">My<br>Journey</h2>
+    <div class="journey-sub reveal">drag → to scroll timeline</div>
+  </div>
+  <div class="timeline-track-wrap" id="timelineWrap">
+    <div class="timeline-track">
+      <div class="t-item reveal"><div class="t-dot"></div><div class="t-date">2022 — Present</div><div class="t-title">IT Bachelor's Degree</div><div class="t-sub">Pursuing my degree, building foundations in software engineering and system design.</div></div>
+      <div class="t-item reveal"><div class="t-dot"></div><div class="t-date">2022</div><div class="t-title">First Line of Code</div><div class="t-sub">Started self-teaching HTML, CSS, and JS through online courses and personal projects.</div></div>
+      <div class="t-item reveal"><div class="t-dot"></div><div class="t-date">2023</div><div class="t-title">Mastered Databases</div><div class="t-sub">Dove deep into relational databases — schema design and normalization.</div></div>
+      <div class="t-item reveal"><div class="t-dot"></div><div class="t-date">2023 — 2024</div><div class="t-title">First Freelance Projects</div><div class="t-sub">Shipped landing pages and web apps for real clients under Topolo brand.</div></div>
+      <div class="t-item reveal"><div class="t-dot"></div><div class="t-date">2024 — Present</div><div class="t-title">Full-Stack &amp; ERP Work</div><div class="t-sub">Expanding into full-stack development and complex database setups.</div></div>
+      <div class="t-item reveal"><div class="t-dot"></div><div class="t-date">Now</div><div class="t-title">Open for Work</div><div class="t-sub">Actively seeking internships and freelance clients. Ready to ship real code.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section class="snap" id="contact">
+  <div class="contact-grid">
+    <div class="reveal-left">
+      <div class="contact-label">// contact</div>
+      <h2 class="contact-title">Let's build<br>something<br>real.</h2>
+      <p class="contact-desc">Reach out and let's talk about what you are building.</p>
+      <div class="contact-links">
+        <a href="mailto:hello@topolowebdev.com" class="c-link">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          Email
+        </a>
+        <a href="https://wa.me/1234567890" target="_blank" class="c-link">WhatsApp</a>
+        <a href="https://github.com" target="_blank" class="c-link">GitHub</a>
+      </div>
+    </div>
+    <div class="contact-form reveal">
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input class="form-input" id="fName" type="text" placeholder="Your name"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="fEmail" type="email" placeholder="your@email.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Message</label>
+        <textarea class="form-textarea" id="fMsg" placeholder="Project specs..."></textarea>
+      </div>
+      <button class="form-submit" onclick="sendMsg()">Send Message</button>
+    </div>
+  </div>
+  <div class="contact-footer">
+    <div class="cf-brand" onclick="toggleDiagnostics()" style="cursor: pointer;">Topolo Web Dev</div>
+    <div class="cf-copy">© 2026 All rights reserved.</div>
+    <div class="cf-links">
+      <a href="https://github.com" target="_blank" class="cf-link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>
+      </a>
+      <a href="https://linkedin.com" target="_blank" class="cf-link">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+</div><!-- end scroll-container -->
+
+<!-- DEVELOPER PROFILE MODAL -->
+<div id="dev-profile-page">
+  <div class="profile-header">
+    <div class="profile-brand">Topolo <span>Hub</span></div>
+    <button class="btn-close-profile" onclick="closeDevProfile()">← Back to Portfolio</button>
+  </div>
+  <div class="profile-content">
+    <div class="profile-left-col">
+      <div class="dev-photo-frame">
+        <svg class="dev-photo-placeholder" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="200" height="240" rx="4" fill="#1A1208"/>
+          <line x1="0" y1="40" x2="200" y2="40" stroke="#C4B89A" stroke-opacity="0.15" stroke-dasharray="2 2"/>
+          <line x1="0" y1="120" x2="200" y2="120" stroke="#C4B89A" stroke-opacity="0.15" stroke-dasharray="2 2"/>
+          <line x1="0" y1="200" x2="200" y2="200" stroke="#C4B89A" stroke-opacity="0.15" stroke-dasharray="2 2"/>
+          <line x1="40" y1="0" x2="40" y2="240" stroke="#C4B89A" stroke-opacity="0.15" stroke-dasharray="2 2"/>
+          <line x1="100" y1="0" x2="100" y2="240" stroke="#C4B89A" stroke-opacity="0.15" stroke-dasharray="2 2"/>
+          <line x1="160" y1="0" x2="160" y2="240" stroke="#C4B89A" stroke-opacity="0.15" stroke-dasharray="2 2"/>
+          <circle cx="100" cy="100" r="60" stroke="#C17F24" stroke-opacity="0.25" stroke-width="1"/>
+          <circle cx="100" cy="100" r="40" stroke="#C17F24" stroke-opacity="0.15" stroke-width="1"/>
+          <path d="M60 190C60 162.386 82.3858 140 110 140C120 140 135 145 140 145C145 145 160 140 170 140C197.614 140 220 162.386 220 190V230H60V190Z" fill="#C4B89A" fill-opacity="0.25"/>
+          <circle cx="115" cy="95" r="28" fill="#C4B89A" fill-opacity="0.35"/>
+          <circle cx="155" cy="105" r="22" fill="#C17F24" fill-opacity="0.4"/>
+          <text x="15" y="225" fill="#FAF7F2" fill-opacity="0.6" font-family="monospace" font-size="9">&lt;architect_id: 2026&gt;</text>
+        </svg>
+      </div>
+      <div class="dev-short-stats">
+        <div><strong>LOCATION:</strong> Kuala Lumpur, MY</div>
+        <div><strong>ACTIVE HOURS:</strong> GMT+8 (Remote)</div>
+        <div><strong>CODE STATUS:</strong> 100% Operational</div>
+        <div><strong>CONTRACTS:</strong> Open for Projects</div>
+      </div>
+    </div>
+    <div class="profile-right-col">
+      <div class="dev-intro">
+        <h2>The <em>Developer</em> Behind the Machine</h2>
+        <p>I am Topolo, a full-stack developer committed to clean system architectures and sharp minimalist aesthetics. Good engineering isn't just errorless deployments — it's highly maintainable codebases structured like works of art.</p>
+      </div>
+      <div class="detail-block">
+        <h3>Engineering Mastery Metrics</h3>
+        <div class="radar-grid">
+          <div class="radar-item"><div class="radar-label"><span>Code Architecture &amp; OOP</span><span>95%</span></div><div class="radar-bar-bg"><div class="radar-bar-fill" data-width="95%"></div></div></div>
+          <div class="radar-item"><div class="radar-label"><span>System Scalability</span><span>80%</span></div><div class="radar-bar-bg"><div class="radar-bar-fill" data-width="80%"></div></div></div>
+          <div class="radar-item"><div class="radar-label"><span>Database Design &amp; Optimization</span><span>88%</span></div><div class="radar-bar-bg"><div class="radar-bar-fill" data-width="88%"></div></div></div>
+          <div class="radar-item"><div class="radar-label"><span>Immersive UI/UX Engineering</span><span>90%</span></div><div class="radar-bar-bg"><div class="radar-bar-fill" data-width="90%"></div></div></div>
+        </div>
+      </div>
+      <div class="detail-block">
+        <h3>Development Philosophy</h3>
+        <div class="philosophy-grid">
+          <div class="philosophy-item"><h4>Build for Scale</h4><p>Every system built with decoupled modular blocks designed to handle seamless organic growth.</p></div>
+          <div class="philosophy-item"><h4>Maximum Precision</h4><p>Perfecting UX through elegant micro-interactions, layout transitions, and flawless rendering.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SANDBOX OVERLAY -->
+<div id="live-preview-overlay">
+  <div class="preview-nav-bar">
+    <div class="profile-brand">Model <span>Sandbox</span></div>
+    <div class="preview-actions">
+      <button class="preview-viewport-toggle active" id="btn-view-desktop" onclick="setSandboxViewport('desktop')">Desktop</button>
+      <button class="preview-viewport-toggle" id="btn-view-tablet" onclick="setSandboxViewport('tablet')">Tablet</button>
+      <button class="preview-viewport-toggle" id="btn-view-mobile" onclick="setSandboxViewport('mobile')">Mobile</button>
+      <button class="btn-close-sandbox" onclick="closeLiveSandbox()">Exit Preview</button>
+    </div>
+  </div>
+  <div class="sandbox-frame-container">
+    <div class="sandbox-device-mockup device-desktop" id="sandbox-mockup-body"></div>
+  </div>
+</div>
+
+<!-- SYSTEM DIAGNOSTICS -->
+<div id="system-diagnostics-deck">
+  <div class="diagnostics-header"><span>SYSTEM DIAGNOSTICS</span><span onclick="toggleDiagnostics()" style="cursor:pointer">[X]</span></div>
+  <div class="diagnostic-line"><span>Engine:</span><span class="diag-metric">OPERATIONAL</span></div>
+  <div class="diagnostic-line"><span>Section:</span><span class="diag-metric" id="diag-current-section">0</span></div>
+  <div class="diagnostic-line"><span>FPS:</span><span class="diag-metric" id="diag-fps">60</span></div>
+  <div class="diagnostic-line"><span>Z-Depth:</span><span class="diag-metric" id="diag-depth">0px</span></div>
+  <div class="diagnostic-line"><span>Layer:</span><span class="diag-metric" id="diag-layer">FRONT</span></div>
+  <div class="diagnostic-line"><span>Scroll:</span><span class="diag-metric" id="diag-scroll-ratio">0.00</span></div>
+</div>
+
+<div class="toast" id="toast">Message sent — I'll be in touch soon.</div>
+
+<script>
+/* ── TOUCH DETECTION ── */
+const isTouchDevice = window.matchMedia('(hover: none) or (pointer: coarse)').matches;
+
+/* ══════════════════════════════════════════════════
+   WEBAUDIO SYNTHESIZER
+══════════════════════════════════════════════════ */
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playSynthNote(freq, type = 'sine', duration = 0.1, volume = 0.05) {
+  try {
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+/* ── CURSOR ── */
+const dot = document.getElementById('cur-dot');
+const ring = document.getElementById('cur-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+if (!isTouchDevice) {
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx + 'px';
+    dot.style.top = my + 'px';
+  });
+  (function curLoop() {
+    rx += (mx - rx) * .12;
+    ry += (my - ry) * .12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(curLoop);
+  })();
+}
+
+/* ── MAGNETIC BUTTONS ── */
+if (!isTouchDevice) {
+  document.querySelectorAll('.nav-profile-btn,.nav-hire,.btn-ink,.btn-amber,.btn-profile-highlight,.form-submit').forEach(el => {
+    el.addEventListener('mousemove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.transform = `translate3d(${(e.clientX - r.left - r.width/2) * 0.35}px, ${(e.clientY - r.top - r.height/2) * 0.35}px, 0)`;
+    });
+    el.addEventListener('mouseleave', () => { el.style.transform = 'translate3d(0,0,0)'; });
+    el.addEventListener('mouseenter', () => playSynthNote(440, 'triangle', 0.08, 0.03));
+  });
+}
+
+/* ══════════════════════════════════════════════════
+   THE CORE: TOPOLO 3D LAYER SYSTEM
+   
+   State machine:
+   ┌─────────────────────────────────────────────────┐
+   │  scrollPct = 0  → HERO FRONT MODE               │
+   │    - z-index: 20 (above hero body, below buttons)│
+   │    - opacity: ~0.55 — BIG, BOLD, IN YOUR FACE    │
+   │    - font: massive, centered, slight 3D tilt     │
+   │    - color: var(--ink) solid                     │
+   │                                                  │
+   │  scrollPct > THRESHOLD → MID LAYER MODE          │
+   │    - z-index: 5 (behind all section content)     │
+   │    - opacity: 0.08–0.14 — ghost watermark        │
+   │    - font: varies per section (display/mono)     │
+   │    - color/stroke: varies per section            │
+   └─────────────────────────────────────────────────┘
+   
+   The z-index switch happens at scrollPct = 0.08 (8% scroll)
+   which is roughly the moment the first snap occurs.
+   Opacity bridges the visual gap so there's no pop.
+══════════════════════════════════════════════════ */
+
+const topoLayer = document.getElementById('topolo-3d-text-layer');
+const topoText = document.getElementById('topolo-3d-text');
+const bgLayer = document.getElementById('bg-layer-underlay');
+const sc = document.getElementById('scroll-container');
+const bar = document.getElementById('progress-bar');
+
+/* Hero-front state: large, solid, slightly angled in 3D space */
+const heroState = {
+  x: 0, y: isTouchDevice ? -8 : -2, z: 80,  /* z:80 brings it closer = bigger feel */
+  rx: 6, ry: -8, rz: -1,
+  fontSize: isTouchDevice ? "clamp(3.5rem, 12vw, 7rem)" : "clamp(7rem, 18vw, 18rem)",
+  fontFamily: "var(--display)",
+  color: "var(--ink)",
+  textStroke: "0px transparent",
+  opacity: 0.55,  /* HIGH opacity — this is the front layer hero moment */
+  letterSpacing: "0.02em",
+  bgColor: "#F0EBE1"
+};
+
+/* Mid-layer states for each section (ghost watermark behind content) */
+const midStates = [
+  { // Section 0: Hero (same as heroState but faded — used for interpolation end)
+    x: 0, y: isTouchDevice ? -10 : -4, z: 0,
+    rx: 12, ry: -14, rz: -3,
+    fontSize: isTouchDevice ? "clamp(3.5rem, 11vw, 6rem)" : "clamp(6rem, 15vw, 15rem)",
+    fontFamily: "var(--display)",
+    color: "var(--ink)",
+    textStroke: "0px transparent",
+    opacity: 0.12,
+    letterSpacing: "0.02em",
+    bgColor: "#F0EBE1"
+  },
+  { // Section 1: About
+    x: isTouchDevice ? -10 : -32, y: isTouchDevice ? 15 : 18, z: -180,
+    rx: -8, ry: 40, rz: 8,
+    fontSize: isTouchDevice ? "clamp(2rem, 6vw, 4rem)" : "clamp(4rem, 10vw, 8rem)",
+    fontFamily: "var(--mono)",
+    color: "#FAF7F2",
+    textStroke: "0px transparent",
+    opacity: 0.08,
+    letterSpacing: "-0.05em",
+    bgColor: "#1A1208"
+  },
+  { // Section 2: Skills
+    x: isTouchDevice ? 10 : 34, y: isTouchDevice ? -15 : -22, z: -90,
+    rx: 0, ry: -38, rz: -90,
+    fontSize: isTouchDevice ? "clamp(3rem, 8vw, 5.5rem)" : "clamp(5.5rem, 12vw, 11rem)",
+    fontFamily: "var(--display)",
+    color: "transparent",
+    textStroke: "2px var(--ink)",
+    opacity: 0.11,
+    letterSpacing: "0.06em",
+    bgColor: "#E8E0D0"
+  },
+  { // Section 3: Projects
+    x: isTouchDevice ? 5 : 12, y: isTouchDevice ? 15 : 34, z: -140,
+    rx: 18, ry: 18, rz: 6,
+    fontSize: isTouchDevice ? "clamp(2rem, 5vw, 4.5rem)" : "clamp(3.8rem, 9vw, 9.5rem)",
+    fontFamily: "var(--mono)",
+    color: "var(--amber)",
+    textStroke: "0px transparent",
+    opacity: 0.08,
+    letterSpacing: "0.08em",
+    bgColor: "#FAF7F2"
+  },
+  { // Section 4: Journey
+    x: isTouchDevice ? -8 : -24, y: isTouchDevice ? -15 : -28, z: -60,
+    rx: 58, ry: 0, rz: -12,
+    fontSize: isTouchDevice ? "clamp(3rem, 8vw, 6rem)" : "clamp(5.2rem, 13vw, 12.5rem)",
+    fontFamily: "var(--display)",
+    color: "#FAF7F2",
+    textStroke: "1px var(--wire)",
+    opacity: 0.09,
+    letterSpacing: "0.14em",
+    bgColor: "#2A1F0E"
+  },
+  { // Section 5: Contact
+    x: isTouchDevice ? -5 : -18, y: isTouchDevice ? 15 : 28, z: 0,
+    rx: -6, ry: -12, rz: -3,
+    fontSize: isTouchDevice ? "clamp(3rem, 10vw, 6.5rem)" : "clamp(5.2rem, 15vw, 16.5rem)",
+    fontFamily: "'Inter', sans-serif",
+    color: "var(--ink)",
+    textStroke: "0px transparent",
+    opacity: 0.14,
+    letterSpacing: "-0.06em",
+    bgColor: "#C17F24"
+  }
+];
+
+/* ── The threshold: after this much scroll, we drop to mid-layer ── */
+const HERO_FRONT_THRESHOLD = 0.06; /* 6% scroll = just starting to leave hero */
+
+let isHeroFront = true;
+let framesCount = 0;
+let lastFPSUpdate = Date.now();
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+sc.addEventListener('scroll', () => {
+  const totalScroll = sc.scrollHeight - sc.clientHeight;
+  const scrollPct = totalScroll > 0 ? sc.scrollTop / totalScroll : 0;
+
+  /* Update progress bar */
+  bar.style.width = (scrollPct * 100) + '%';
+
+  /* ─────────────────────────────────────────────────
+     HERO FRONT ↔ MID LAYER TRANSITION LOGIC
+     
+     Phase 1 (0 → THRESHOLD): TOPOLO is in FRONT LAYER
+       - Interpolate from heroState toward midStates[0]
+       - z-index stays at 20 (above hero body text)
+       - opacity: 0.55 → 0.12 (dramatic fade as you leave)
+     
+     Phase 2 (THRESHOLD → 1): TOPOLO is in MID LAYER  
+       - z-index drops to 5 (behind all content)
+       - Interpolate between midStates normally
+  ───────────────────────────────────────────────── */
+
+  if (scrollPct <= HERO_FRONT_THRESHOLD) {
+    /* FRONT LAYER MODE — hero entrance state */
+    const t = scrollPct / HERO_FRONT_THRESHOLD; /* 0 → 1 as we approach threshold */
+
+    if (!isHeroFront) {
+      isHeroFront = true;
+      topoLayer.classList.remove('topolo-mid-layer');
+      topoLayer.classList.add('topolo-hero-front');
+      document.getElementById('diag-layer').textContent = 'FRONT';
+    }
+
+    /* Interpolate from heroState toward midStates[0] */
+    const s1 = heroState;
+    const s2 = midStates[0];
+    const eased = t * t * (3 - 2 * t); /* smoothstep */
+
+    const X = lerp(s1.x, s2.x, eased);
+    const Y = lerp(s1.y, s2.y, eased);
+    const Z = lerp(s1.z, s2.z, eased);
+    const RX = lerp(s1.rx, s2.rx, eased);
+    const RY = lerp(s1.ry, s2.ry, eased);
+    const RZ = lerp(s1.rz, s2.rz, eased);
+    const opacity = lerp(s1.opacity, s2.opacity, eased);
+
+    topoText.style.transform = `translate3d(${X}vw, ${Y}vh, ${Z}px) rotateX(${RX}deg) rotateY(${RY}deg) rotateZ(${RZ}deg)`;
+    topoText.style.opacity = opacity;
+    topoText.style.fontSize = s1.fontSize; /* keep hero size until threshold */
+    topoText.style.fontFamily = s1.fontFamily;
+    topoText.style.color = s1.color;
+    topoText.style.webkitTextStroke = s1.textStroke;
+    topoText.style.letterSpacing = s1.letterSpacing;
+
+    bgLayer.style.backgroundColor = s1.bgColor;
+    document.getElementById('diag-depth').textContent = Math.round(Z) + 'px';
+
+  } else {
+    /* MID LAYER MODE — ghost watermark behind section content */
+    if (isHeroFront) {
+      isHeroFront = false;
+      topoLayer.classList.remove('topolo-hero-front');
+      topoLayer.classList.add('topolo-mid-layer');
+      document.getElementById('diag-layer').textContent = 'MID';
+    }
+
+    /* Map scrollPct (THRESHOLD → 1) to midStates index (0 → 5) */
+    const adjustedPct = (scrollPct - HERO_FRONT_THRESHOLD) / (1 - HERO_FRONT_THRESHOLD);
+    let progressFloat = adjustedPct * (midStates.length - 1);
+    progressFloat = Math.max(0, Math.min(midStates.length - 1, progressFloat));
+
+    const lowerIdx = Math.floor(progressFloat);
+    const upperIdx = Math.min(Math.ceil(progressFloat), midStates.length - 1);
+    const t = progressFloat - lowerIdx;
+
+    const s1 = midStates[lowerIdx];
+    const s2 = midStates[upperIdx];
+
+    const X = lerp(s1.x, s2.x, t);
+    const Y = lerp(s1.y, s2.y, t);
+    const Z = lerp(s1.z, s2.z, t);
+    const RX = lerp(s1.rx, s2.rx, t);
+    const RY = lerp(s1.ry, s2.ry, t);
+    const RZ = lerp(s1.rz, s2.rz, t);
+    const opacity = lerp(s1.opacity, s2.opacity, t);
+
+    topoText.style.transform = `translate3d(${X}vw, ${Y}vh, ${Z}px) rotateX(${RX}deg) rotateY(${RY}deg) rotateZ(${RZ}deg)`;
+    topoText.style.opacity = opacity;
+
+    const shadowX = -RY * 0.4;
+    const shadowY = RX * 0.4;
+    topoText.style.textShadow = `
+      ${shadowX}px ${shadowY}px 0px rgba(193,127,36,0.1),
+      ${shadowX * 2}px ${shadowY * 2}px 0px rgba(193,127,36,0.08),
+      ${shadowX * 3}px ${shadowY * 3}px 0px rgba(26,18,8,0.04)
+    `;
+
+    const activeState = t > 0.5 ? s2 : s1;
+    topoText.style.fontFamily = activeState.fontFamily;
+    topoText.style.fontSize = activeState.fontSize;
+    topoText.style.color = activeState.color;
+    topoText.style.webkitTextStroke = activeState.textStroke;
+    topoText.style.letterSpacing = activeState.letterSpacing;
+
+    bgLayer.style.backgroundColor = activeState.bgColor;
+    document.getElementById('diag-current-section').textContent = lowerIdx;
+    document.getElementById('diag-depth').textContent = Math.round(Z) + 'px';
+  }
+
+  document.getElementById('diag-scroll-ratio').textContent = scrollPct.toFixed(2);
+
+  /* FPS counter */
+  framesCount++;
+  const now = Date.now();
+  if (now - lastFPSUpdate > 1000) {
+    document.getElementById('diag-fps').textContent = Math.round((framesCount * 1000) / (now - lastFPSUpdate));
+    framesCount = 0;
+    lastFPSUpdate = now;
+  }
+});
+
+/* ── HERO STATE: Set initial font/opacity on load ── */
+(function initHeroState() {
+  topoText.style.fontSize = heroState.fontSize;
+  topoText.style.fontFamily = heroState.fontFamily;
+  topoText.style.color = heroState.color;
+  topoText.style.webkitTextStroke = heroState.textStroke;
+  topoText.style.letterSpacing = heroState.letterSpacing;
+  topoText.style.opacity = heroState.opacity;
+  topoText.style.transform = `translate3d(${heroState.x}vw, ${heroState.y}vh, ${heroState.z}px) rotateX(${heroState.rx}deg) rotateY(${heroState.ry}deg) rotateZ(${heroState.rz}deg)`;
+  topoLayer.classList.add('topolo-hero-front');
+})();
+
+/* ── TEXT AUTOTYPE ── */
+const roles = ['Landing Pages','Database Systems','ERP Platforms','Web Applications','Clean Interfaces'];
+let ri = 0, ci = 0, del = false;
+function type() {
+  const el = document.getElementById('typedText'), w = roles[ri];
+  if (!del) { el.textContent = w.slice(0, ++ci); if (ci === w.length) { del = true; setTimeout(type, 1800); return; } }
+  else { el.textContent = w.slice(0, --ci); if (ci === 0) { del = false; ri = (ri + 1) % roles.length; } }
+  setTimeout(type, del ? 55 : 85);
+}
+type();
+
+/* ── INTERSECTION OBSERVER FOR REVEALS ── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      const fill = e.target.querySelector('.skill-bar-fill');
+      if (fill) setTimeout(() => { fill.style.width = fill.dataset.width + '%'; }, 250);
+    }
+  });
+}, { threshold: .05 });
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el => io.observe(el));
+
+/* ── PROJECT ACCORDION ── */
+function toggleProj(header) {
+  const row = header.parentElement;
+  const wasOpen = row.classList.contains('open');
+  document.querySelectorAll('.proj-row.open').forEach(r => {
+    r.classList.remove('open');
+    r.querySelector('.proj-toggle').textContent = '+';
+  });
+  if (!wasOpen) {
+    row.classList.add('open');
+    row.querySelector('.proj-toggle').textContent = '−';
+    playSynthNote(330, 'sine', 0.15, 0.04);
+  }
+}
+
+/* ── PROJECT FILTER ── */
+document.getElementById('filterRow').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn'); if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const f = btn.dataset.filter;
+  document.querySelectorAll('.proj-row').forEach(r => {
+    r.style.display = (f === 'all' || r.dataset.category === f) ? '' : 'none';
+  });
+});
+
+/* ── MOBILE MENU ── */
+function toggleMob() { document.getElementById('mobMenu').classList.toggle('open'); playSynthNote(523, 'triangle', 0.12, 0.05); }
+function closeMob() { document.getElementById('mobMenu').classList.remove('open'); }
+
+/* ── CONTACT FORM ── */
+function sendMsg() {
+  const n = document.getElementById('fName').value.trim();
+  const em = document.getElementById('fEmail').value.trim();
+  const m = document.getElementById('fMsg').value.trim();
+  const t = document.getElementById('toast');
+  if (!n || !em || !m) {
+    t.textContent = 'Please fill in all fields!';
+    t.style.borderBottom = '2px solid var(--rust)';
+    t.classList.add('show');
+    playSynthNote(220, 'sawtooth', 0.25, 0.04);
+    setTimeout(() => t.classList.remove('show'), 3500);
+    return;
+  }
+  t.textContent = "Message sent — I'll be in touch soon.";
+  t.style.borderBottom = '2px solid var(--amber)';
+  t.classList.add('show');
+  playSynthNote(880, 'sine', 0.35, 0.04);
+  setTimeout(() => t.classList.remove('show'), 3500);
+  document.getElementById('fName').value = '';
+  document.getElementById('fEmail').value = '';
+  document.getElementById('fMsg').value = '';
+}
+
+/* ── TIMELINE DRAG ── */
+const tw = document.getElementById('timelineWrap');
+let isDown = false, startX, scrollLeft;
+tw.addEventListener('mousedown', e => { isDown = true; startX = e.pageX - tw.offsetLeft; scrollLeft = tw.scrollLeft; });
+tw.addEventListener('mouseleave', () => { isDown = false; });
+tw.addEventListener('mouseup', () => { isDown = false; });
+tw.addEventListener('mousemove', e => { if (!isDown) return; e.preventDefault(); tw.scrollLeft = scrollLeft - (e.pageX - tw.offsetLeft - startX) * 1.2; });
+tw.style.cursor = 'grab';
+
+/* ── DEV PROFILE ── */
+const devPage = document.getElementById('dev-profile-page');
+function openDevProfile() {
+  devPage.classList.add('active');
+  playSynthNote(587, 'sine', 0.2, 0.04);
+  setTimeout(() => {
+    devPage.querySelectorAll('.radar-bar-fill').forEach(b => { b.style.width = b.dataset.width; });
+  }, 350);
+}
+function closeDevProfile() {
+  devPage.classList.remove('active');
+  playSynthNote(293, 'sine', 0.15, 0.04);
+  devPage.querySelectorAll('.radar-bar-fill').forEach(b => { b.style.width = '0'; });
+}
+
+/* ── LIVE SANDBOX ── */
+const mockupContent = {
+  ecommerce: `<div style="padding:16px;text-align:center;font-family:var(--display)"><h2 style="font-size:1.8rem;margin-bottom:4px">Minimal Craft Store</h2><p style="font-family:var(--mono);font-size:.6rem;color:var(--amber)">[Demo Simulation]</p><hr style="border:none;border-top:1px solid var(--wire);margin:12px 0"><div style="border:1px solid var(--wire);padding:8px;background:white;text-align:left"><div style="height:100px;background:var(--paper);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-family:var(--mono)">Product 3D Frame</div><h4 style="margin:6px 0 2px;font-size:.8rem">Minimalist Ceramic Vase</h4><p style="font-size:.75rem;color:var(--amber);font-weight:bold">$45.00</p></div><button style="margin-top:12px;background:var(--ink);color:white;border:none;padding:8px 12px;font-family:var(--mono);font-size:.65rem;width:100%">Add to Cart</button></div>`,
+  inventory: `<div style="padding:16px;font-family:var(--mono);font-size:.65rem"><div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--wire);padding-bottom:6px"><strong>STOCK CONSOLE</strong><span style="color:var(--sage)">✓ Live</span></div><div style="margin:12px 0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;border-bottom:1px dashed var(--wire);padding:4px 0"><span>Vase (Ceramic)</span><span style="color:var(--amber);font-weight:bold">12 units</span></div><div style="display:flex;justify-content:space-between;border-bottom:1px dashed var(--wire);padding:4px 0"><span>Leather Wallet</span><span style="color:var(--sage);font-weight:bold">88 units</span></div></div><button style="width:100%;border:1px solid var(--ink);padding:6px;font-size:.65rem;font-weight:bold;background:transparent">Run Procedure</button></div>`,
+  school: `<div style="padding:16px;text-align:center"><h3 style="font-family:var(--display);font-size:1.6rem;margin-bottom:4px">Academics ERP</h3><div style="margin:12px 0;text-align:left;background:white;border:1px solid var(--wire);padding:8px"><h4 style="font-size:.75rem;margin-bottom:4px">Student Profile</h4><div style="font-size:.7rem;line-height:1.5"><div>Name: John Doe</div><div>GPA: <strong style="color:var(--sage)">3.92</strong></div></div></div></div>`,
+  taskmanager: `<div style="padding:16px"><h3 style="font-family:var(--display);font-size:1.5rem;margin-bottom:4px">Task Board</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:.6rem;font-family:var(--mono)"><div style="border:1px dashed var(--wire);padding:6px;background:rgba(0,0,0,.02)"><strong>TODO</strong><div style="border:1px solid var(--wire);padding:4px;background:white;margin-top:4px">Normalize DB schema</div></div><div style="border:1px dashed var(--wire);padding:6px;background:rgba(0,0,0,.02)"><strong>IN PROGRESS</strong><div style="border:1px solid var(--wire);padding:4px;background:white;margin-top:4px;border-left:2px solid var(--amber)">Tune scroll vectors</div></div></div></div>`
+};
+const sandboxOverlay = document.getElementById('live-preview-overlay');
+const sandboxBody = document.getElementById('sandbox-mockup-body');
+function openLiveSandbox(key) { sandboxOverlay.classList.add('active'); playSynthNote(659, 'sine', 0.25, 0.04); sandboxBody.innerHTML = mockupContent[key] || '<h3>Unavailable</h3>'; }
+function closeLiveSandbox() { sandboxOverlay.classList.remove('active'); playSynthNote(329, 'sine', 0.15, 0.04); }
+function setSandboxViewport(type) {
+  playSynthNote(523, 'triangle', 0.08, 0.03);
+  sandboxBody.className = 'sandbox-device-mockup';
+  document.querySelectorAll('.preview-viewport-toggle').forEach(b => b.classList.remove('active'));
+  sandboxBody.classList.add('device-' + type);
+  document.getElementById('btn-view-' + type).classList.add('active');
+}
+
+/* ── SKILL MIXER ── */
+let selectedSkills = [];
+function toggleMixerSkill(el, val) {
+  const idx = selectedSkills.indexOf(val);
+  if (idx === -1) { selectedSkills.push(val); el.classList.add('mixed-active'); playSynthNote(220 + val * 4, 'sine', 0.15, 0.04); }
+  else { selectedSkills.splice(idx, 1); el.classList.remove('mixed-active'); playSynthNote(220 + val * 2, 'sine', 0.08, 0.03); }
+  const score = document.getElementById('mixer-composite-score');
+  score.textContent = selectedSkills.length === 0 ? '0' : Math.round(selectedSkills.reduce((a, b) => a + b, 0) / selectedSkills.length) + '% Capability';
+}
+function clearSkillMixer() {
+  selectedSkills = [];
+  document.querySelectorAll('.skill-item').forEach(el => el.classList.remove('mixed-active'));
+  document.getElementById('mixer-composite-score').textContent = '0';
+  playSynthNote(150, 'sine', 0.2, 0.04);
+}
+
+/* ── DIAGNOSTICS ── */
+const diagnosticDeck = document.getElementById('system-diagnostics-deck');
+function toggleDiagnostics() { diagnosticDeck.classList.toggle('visible'); playSynthNote(800, 'sine', 0.1, 0.03); }
+if (!isTouchDevice) document.addEventListener('dblclick', toggleDiagnostics);
+</script>
+</body>
+</html>
